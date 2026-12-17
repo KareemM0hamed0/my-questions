@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أسئلتي وإجاباتها | My Questions</title>
+<meta name="description" content="منظّم أسئلة وإجابات عربي: ضيف أسئلتك، صنّفها، وابحث فيها، وراجعها بوضع البطاقات.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef1f8; --text:#17203a; --muted:#64708c;
+  --accent:#5b5bd6; --accent2:#8b5cf6; --ok:#159947; --bad:#d64545; --gold:#e8a100;
+  --border:#dde3f0; --shadow:0 6px 24px rgba(23,32,58,.08); --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#0e1220; --surface:#171d30; --surface2:#1f2740; --text:#eef1fb; --muted:#9aa6c4;
+  --accent:#7c7cf0; --accent2:#a78bfa; --ok:#2fbf71; --bad:#f06464; --gold:#f5b82e;
+  --border:#2a3350; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:12px;padding:8px 14px;font-size:15px;transition:.15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;font-weight:700}
+button.danger{color:var(--bad)}
+button.small{padding:4px 10px;font-size:13px;border-radius:9px}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--text);background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:26px 16px 20px}
+.wrap{max-width:960px;margin:0 auto;padding:0 14px}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:28px}
+header p{margin:2px 0 0;opacity:.9;font-size:15px}
+header .spacer{flex:1}
+header button{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--muted);font-size:13px}
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.toolbar .row{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar .row+.row{margin-top:10px}
+.toolbar input[type="search"]{flex:1;min-width:180px;width:auto}
+.toolbar select{width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:4px 13px;font-size:13.5px;background:var(--surface2)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card .q{font-size:17.5px;font-weight:700;margin:0 0 6px;white-space:pre-wrap;word-break:break-word}
+.card .a{background:var(--surface2);border-radius:12px;padding:10px 12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.badge{font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--surface2);color:var(--muted)}
+.badge.cat{background:var(--accent);color:#fff}
+.badge.sample{background:var(--gold);color:#231a00;font-weight:700}
+.badge.done{background:var(--ok);color:#fff}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions .on{border-color:var(--gold);color:var(--gold);font-weight:700}
+.actions .on-green{border-color:var(--ok);color:var(--ok);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+.empty .big{font-size:44px}
+.modal-bg{position:fixed;inset:0;background:rgba(8,10,20,.55);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;z-index:50;overflow:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;padding:20px;width:100%;max-width:560px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 14px;font-size:21px}
+.modal label{display:block;font-weight:700;margin:12px 0 5px;font-size:14.5px}
+.modal textarea{min-height:84px;resize:vertical}
+.modal .row{display:flex;gap:8px;margin-top:18px}
+.modal .row button{flex:1;padding:11px}
+.quiz{display:none}
+.quiz.open{display:block}
+.flash{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);
+  padding:28px 20px;text-align:center;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.flash .q{font-size:22px;font-weight:800;white-space:pre-wrap;word-break:break-word}
+.flash .a{font-size:18px;background:var(--surface2);border-radius:14px;padding:14px;white-space:pre-wrap;word-break:break-word}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.quiz .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.quiz .row button{flex:1;min-width:130px;padding:12px;font-size:16px}
+button.know{background:var(--ok);color:#fff;border:none;font-weight:700}
+button.dont{background:var(--bad);color:#fff;border:none;font-weight:700}
+.toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:var(--text);color:var(--bg);
+  padding:10px 18px;border-radius:12px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;text-align:center}
+.toast.show{opacity:1}
+footer{color:var(--muted);text-align:center;font-size:13.5px;padding:24px 12px 34px}
+@media(max-width:560px){
+  header h1{font-size:23px}
+  .toolbar select{flex:1}
+  .flash .q{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>❓ أسئلتي وإجاباتها</h1>
+      <p>اجمع أسئلتك، صنّفها، وراجعها بالبطاقات لحد ما تتقنها</p>
+    </div>
+    <div class="spacer"></div>
+    <button id="themeBtn" type="button" aria-label="تبديل الوضع الليلي">🌙 الليلي</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== القائمة ===== -->
+  <section id="listView">
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <div class="row">
+        <input type="search" id="search" placeholder="🔍 ابحث في الأسئلة والإجابات والوسوم…">
+        <select id="statusFilter" aria-label="فلترة بالحالة">
+          <option value="all">كل الأسئلة</option>
+          <option value="mastered">✅ المتقنة</option>
+          <option value="notmastered">📚 لسه بتعلمها</option>
+          <option value="favorite">⭐ المفضلة</option>
+          <option value="sample">🧪 الأمثلة التجريبية</option>
+        </select>
+      </div>
+      <div class="row chips" id="catChips"></div>
+      <div class="row">
+        <button class="primary" id="addBtn" type="button">➕ سؤال جديد</button>
+        <button id="quizBtn" type="button">🃏 ابدأ اختبار</button>
+        <button id="exportBtn" type="button">⬇️ تصدير JSON</button>
+        <button id="importBtn" type="button">⬆️ استيراد JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button id="delSamplesBtn" type="button">🧹 احذف الأمثلة</button>
+      </div>
+    </div>
+
+    <div id="list"></div>
+  </section>
+
+  <!-- ===== الاختبار ===== -->
+  <section id="quizView" class="quiz">
+    <div class="toolbar" style="margin-top:16px">
+      <div class="row">
+        <strong id="quizTitle">🃏 وضع الاختبار</strong>
+        <span id="quizScore" style="color:var(--muted)"></span>
+        <div class="spacer" style="flex:1"></div>
+        <button class="small" id="quizExit" type="button">✖ خروج</button>
+      </div>
+      <div class="progress"><i id="quizBar" style="width:0%"></i></div>
+      <div class="row">
+        <select id="quizSource" aria-label="مصدر أسئلة الاختبار">
+          <option value="filtered">الأسئلة المعروضة حاليًا</option>
+          <option value="all">كل الأسئلة</option>
+          <option value="notmastered">اللي لسه ما أتقنتهاش</option>
+          <option value="favorite">المفضلة بس</option>
+        </select>
+        <button id="quizRestart" type="button">🔀 اختبار جديد مخلوط</button>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <div class="row" id="quizActions"></div>
+  </section>
+</main>
+
+<footer>أسئلتي وإجاباتها — بياناتك بتتحفظ على جهازك بس (localStorage) ومش بتتبعت لأي مكان.<br>صنعه Kareem Mohamed Fawzy</footer>
+
+<!-- ===== نافذة إضافة / تعديل ===== -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">سؤال جديد</h2>
+    <form id="qForm">
+      <label for="fQuestion">السؤال *</label>
+      <textarea id="fQuestion" required placeholder="اكتب سؤالك هنا…"></textarea>
+      <label for="fAnswer">الإجابة *</label>
+      <textarea id="fAnswer" required placeholder="اكتب الإجابة هنا…"></textarea>
+      <label for="fCategory">التصنيف</label>
+      <input id="fCategory" list="catList" placeholder="مثال: CCNA، عام، شغل…">
+      <datalist id="catList"></datalist>
+      <label for="fTags">وسوم (افصل بينها بفاصلة)</label>
+      <input id="fTags" placeholder="مثال: VLAN, شبكات، مهم">
+      <div class="row">
+        <button class="primary" type="submit">💾 احفظ</button>
+        <button type="button" id="cancelBtn">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS_KEY = "my-questions-v1";
+var LS_THEME = "my-questions-theme";
+
+/* أسئلة بداية تجريبية — موسومة بوضوح وقابلة للحذف */
+var SAMPLES = [
+  {question:"ما الفرق بين الـ Hub والـ Switch؟",answer:"الـ Hub بيبعت البيانات لكل المنافذ، أما الـ Switch فبيتعلم عناوين MAC وبيبعت لكل جهاز على منفذه بس، فأسرع وأأمن.",category:"CCNA",tags:["شبكات","أساسيات"]},
+  {question:"إيه وظيفة الـ VLAN؟",answer:"تقسيم الشبكة الواحدة منطقيًا لشبكات منفصلة على نفس الـ Switch، لعزل الأقسام وتقليل الـ Broadcast وتحسين الأمان.",category:"CCNA",tags:["VLAN","Switching"]},
+  {question:"إيه الفرق بين TCP و UDP؟",answer:"TCP موثوق وبيضمن وصول البيانات وترتيبها (زي تصفح الويب)، وUDP أسرع من غير ضمان وصول (زي البث المباشر والمكالمات).",category:"CCNA",tags:["TCP","UDP","بروتوكولات"]},
+  {question:"بروتوكول DHCP بيعمل إيه؟",answer:"بيوزع عناوين IP وإعدادات الشبكة (Gateway وDNS) على الأجهزة تلقائيًا بدل ما نكتبها يدويًا لكل جهاز.",category:"CCNA",tags:["DHCP","IP Services"]},
+  {question:"إيه هو الـ Default Gateway؟",answer:"عنوان الراوتر اللي الجهاز بيبعت له أي بيانات رايحة لشبكة تانية بره شبكته المحلية.",category:"CCNA",tags:["Routing","أساسيات"]},
+  {question:"إزاي تحفظ حاجة بسرعة وتفتكرها؟",answer:"راجعها على فترات متباعدة (تكرار متباعد)، واختبر نفسك بدل ما تقرا بس — وضع الاختبار هنا معمول لكده بالظبط.",category:"عام",tags:["مذاكرة","نصائح"]},
+  {question:"إيه أهم حاجة قبل ما تبعت إيميل شغل؟",answer:"اقراه مرة أخيرة: العنوان واضح؟ المرفقات موجودة؟ والطلب من اللي قدامك مفهوم من أول سطرين؟",category:"عام",tags:["شغل","تواصل"]}
+];
+
+var state = load();
+var ui = {search:"", category:"__all__", status:"all", openAnswers:{}};
+var editingId = null;
+
+function uid(){ return "q" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var d = JSON.parse(raw); if(d && Array.isArray(d.questions)) return d; }
+  }catch(e){}
+  var now = Date.now();
+  return {questions: SAMPLES.map(function(s,i){
+    return {id:uid()+i, question:s.question, answer:s.answer, category:s.category,
+      tags:s.tags.slice(), mastered:false, favorite:false, sample:true,
+      createdAt:now+i, updatedAt:now+i};
+  })};
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("⚠️ مقدرتش أحفظ — مساحة المتصفح مليانة؟"); } }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ===== الوضع الليلي ===== */
+function applyTheme(){
+  var saved = null;
+  try{ saved = localStorage.getItem(LS_THEME); }catch(e){}
+  var dark = saved ? saved==="dark"
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("themeBtn").textContent = dark ? "☀️ النهاري" : "🌙 الليلي";
+}
+document.getElementById("themeBtn").addEventListener("click", function(){
+  var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+  try{ localStorage.setItem(LS_THEME, dark ? "dark" : "light"); }catch(e){}
+  applyTheme();
+});
+
+/* ===== الفلترة والعرض ===== */
+function categories(){
+  var seen = {}, out = [];
+  state.questions.forEach(function(q){
+    var c = (q.category||"").trim() || "من غير تصنيف";
+    if(!seen[c]){ seen[c]=1; out.push(c); }
+  });
+  return out.sort();
+}
+function filtered(){
+  var term = ui.search.trim().toLowerCase();
+  return state.questions.filter(function(q){
+    var cat = (q.category||"").trim() || "من غير تصنيف";
+    if(ui.category !== "__all__" && cat !== ui.category) return false;
+    if(ui.status==="mastered" && !q.mastered) return false;
+    if(ui.status==="notmastered" && q.mastered) return false;
+    if(ui.status==="favorite" && !q.favorite) return false;
+    if(ui.status==="sample" && !q.sample) return false;
+    if(term){
+      var hay = (q.question+" "+q.answer+" "+cat+" "+(q.tags||[]).join(" ")).toLowerCase();
+      if(hay.indexOf(term) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){ return b.updatedAt - a.updatedAt; });
+}
+function render(){
+  var qs = state.questions;
+  var mastered = qs.filter(function(q){return q.mastered;}).length;
+  var favs = qs.filter(function(q){return q.favorite;}).length;
+  var pct = qs.length ? Math.round(mastered/qs.length*100) : 0;
+  document.getElementById("stats").innerHTML =
+    stat(qs.length,"سؤال") + stat(mastered,"متقن ✅") + stat(favs,"مفضل ⭐") +
+    stat(categories().length,"تصنيف") + stat(pct+"%","نسبة الإتقان");
+
+  var chips = ['<button type="button" class="chip'+(ui.category==="__all__"?" active":"")+'" data-cat="__all__">الكل</button>'];
+  categories().forEach(function(c){
+    chips.push('<button type="button" class="chip'+(ui.category===c?" active":"")+'" data-cat="'+esc(c)+'">'+esc(c)+"</button>");
+  });
+  document.getElementById("catChips").innerHTML = chips.join("");
+  document.getElementById("catList").innerHTML =
+    categories().map(function(c){ return '<option value="'+esc(c)+'">'; }).join("");
+  document.getElementById("delSamplesBtn").style.display =
+    qs.some(function(q){return q.sample;}) ? "" : "none";
+
+  var list = filtered();
+  var el = document.getElementById("list");
+  if(!list.length){
+    el.innerHTML = '<div class="empty"><div class="big">🗂️</div>'+
+      (qs.length ? "مفيش أسئلة مطابقة للبحث أو الفلتر ده.<br>جرّب تغيّر الفلتر أو امسح البحث."
+                 : "لسه مفيش أسئلة خالص.<br>دوس «سؤال جديد» وضيف أول سؤال ليك.")+"</div>";
+    return;
+  }
+  el.innerHTML = list.map(function(q){
+    var open = !!ui.openAnswers[q.id];
+    var tags = (q.tags||[]).map(function(t){ return '<span class="badge">#'+esc(t)+"</span>"; }).join("");
+    return '<article class="card" data-id="'+esc(q.id)+'">'+
+      '<p class="q">'+esc(q.question)+"</p>"+
+      '<div class="meta"><span class="badge cat">'+esc((q.category||"").trim()||"من غير تصنيف")+"</span>"+tags+
+        (q.sample?'<span class="badge sample">🧪 مثال تجريبي</span>':"")+
+        (q.mastered?'<span class="badge done">✅ متقن</span>':"")+"</div>"+
+      (open ? '<div class="a">'+esc(q.answer)+"</div>" : "")+
+      '<div class="actions">'+
+        '<button type="button" class="small" data-act="toggle">'+(open?"🙈 اخفي الإجابة":"👀 اظهر الإجابة")+"</button>"+
+        '<button type="button" class="small'+(q.mastered?" on-green":"")+'" data-act="mastered">'+(q.mastered?"✅ متقن":"علّمه متقن")+"</button>"+
+        '<button type="button" class="small'+(q.favorite?" on":"")+'" data-act="favorite">'+(q.favorite?"⭐ مفضل":"☆ مفضلة")+"</button>"+
+        '<button type="button" class="small" data-act="edit">✏️ تعديل</button>'+
+        '<button type="button" class="small danger" data-act="delete">🗑️ حذف</button>'+
+      "</div></article>";
+  }).join("");
+}
+function stat(v,label){ return '<div class="stat"><b>'+esc(v)+"</b><span>"+esc(label)+"</span></div>"; }
+
+document.getElementById("search").addEventListener("input", function(e){ ui.search=e.target.value; render(); });
+document.getElementById("statusFilter").addEventListener("change", function(e){ ui.status=e.target.value; render(); });
+document.getElementById("catChips").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cat]"); if(!b) return;
+  ui.category = b.getAttribute("data-cat"); render();
+});
+document.getElementById("list").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]"); if(!b) return;
+  var card = e.target.closest("[data-id]"); if(!card) return;
+  var id = card.getAttribute("data-id");
+  var q = state.questions.filter(function(x){return x.id===id;})[0];
+  if(!q) return;
+  var act = b.getAttribute("data-act");
+  if(act==="toggle"){ ui.openAnswers[id] = !ui.openAnswers[id]; render(); }
+  else if(act==="mastered"){ q.mastered=!q.mastered; q.updatedAt=Date.now(); save(); render();
+    toast(q.mastered?"أحسنت! علّمته متقن ✅":"رجعته لسه بتعلمه 📚"); }
+  else if(act==="favorite"){ q.favorite=!q.favorite; q.updatedAt=Date.now(); save(); render(); }
+  else if(act==="edit"){ openModal(q); }
+  else if(act==="delete"){
+    if(confirm("متأكد إنك عايز تحذف السؤال ده نهائيًا؟")){
+      state.questions = state.questions.filter(function(x){return x.id!==id;});
+      delete ui.openAnswers[id]; save(); render(); toast("اتحذف السؤال 🗑️");
+    }
+  }
+});
+
+/* ===== إضافة / تعديل ===== */
+var modalBg = document.getElementById("modalBg");
+function openModal(q){
+  editingId = q ? q.id : null;
+  document.getElementById("modalTitle").textContent = q ? "✏️ تعديل السؤال" : "➕ سؤال جديد";
+  document.getElementById("fQuestion").value = q ? q.question : "";
+  document.getElementById("fAnswer").value = q ? q.answer : "";
+  document.getElementById("fCategory").value = q ? (q.category||"") : "";
+  document.getElementById("fTags").value = q ? (q.tags||[]).join(", ") : "";
+  modalBg.classList.add("open");
+  document.getElementById("fQuestion").focus();
+}
+function closeModal(){ modalBg.classList.remove("open"); editingId = null; }
+document.getElementById("addBtn").addEventListener("click", function(){ openModal(null); });
+document.getElementById("cancelBtn").addEventListener("click", closeModal);
+modalBg.addEventListener("click", function(e){ if(e.target===modalBg) closeModal(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeModal(); });
+document.getElementById("qForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var question = document.getElementById("fQuestion").value.trim();
+  var answer = document.getElementById("fAnswer").value.trim();
+  if(!question || !answer){ toast("لازم تكتب السؤال والإجابة"); return; }
+  var category = document.getElementById("fCategory").value.trim();
+  var tags = document.getElementById("fTags").value.split(/[,،]/)
+    .map(function(t){return t.trim();}).filter(Boolean);
+  var now = Date.now();
+  if(editingId){
+    var q = state.questions.filter(function(x){return x.id===editingId;})[0];
+    if(q){ q.question=question; q.answer=answer; q.category=category; q.tags=tags;
+      q.sample=false; q.updatedAt=now; }
+    toast("اتعدّل السؤال ✏️");
+  }else{
+    state.questions.push({id:uid(), question:question, answer:answer, category:category,
+      tags:tags, mastered:false, favorite:false, sample:false, createdAt:now, updatedAt:now});
+    toast("اتضاف السؤال 🎉");
+  }
+  save(); closeModal(); render();
+});
+document.getElementById("delSamplesBtn").addEventListener("click", function(){
+  var n = state.questions.filter(function(q){return q.sample;}).length;
+  if(!n) return;
+  if(confirm("هتحذف "+n+" سؤال تجريبي. أكيد؟")){
+    state.questions = state.questions.filter(function(q){return !q.sample;});
+    save(); render(); toast("اتحذفت الأمثلة التجريبية 🧹");
+  }
+});
+
+/* ===== تصدير / استيراد JSON ===== */
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var data = {app:"my-questions", version:1, exportedAt:new Date().toISOString(),
+    questions: state.questions};
+  var blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my-questions.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+  toast("اتصدّرت "+state.questions.length+" سؤال ⬇️");
+});
+document.getElementById("importBtn").addEventListener("click", function(){
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files[0]; e.target.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result));
+      var arr = Array.isArray(data) ? data : data.questions;
+      if(!Array.isArray(arr)) throw new Error("bad format");
+      var existing = {};
+      state.questions.forEach(function(q){ existing[q.question.trim()+"|"+q.answer.trim()] = 1; });
+      var added = 0, skipped = 0, now = Date.now();
+      arr.forEach(function(item){
+        if(!item || typeof item.question!=="string" || typeof item.answer!=="string" ||
+           !item.question.trim() || !item.answer.trim()){ skipped++; return; }
+        var key = item.question.trim()+"|"+item.answer.trim();
+        if(existing[key]){ skipped++; return; }
+        existing[key] = 1;
+        state.questions.push({id:uid()+added, question:item.question.trim(),
+          answer:item.answer.trim(),
+          category: typeof item.category==="string" ? item.category.trim() : "",
+          tags: Array.isArray(item.tags) ? item.tags.filter(function(t){return typeof t==="string";}) : [],
+          mastered: !!item.mastered, favorite: !!item.favorite, sample: !!item.sample,
+          createdAt: now+added, updatedAt: now+added});
+        added++;
+      });
+      save(); render();
+      toast("استوردت "+added+" سؤال جديد"+(skipped?" وتخطيت "+skipped+" مكرر أو غير صالح":"")+" ⬆️");
+    }catch(err){ toast("⚠️ الملف ده مش JSON صالح لأسئلتي وإجاباتها"); }
+  };
+  reader.readAsText(file);
+});
+
+/* ===== وضع الاختبار / البطاقات ===== */
+var quiz = null;
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function quizPool(source){
+  if(source==="all") return state.questions.slice();
+  if(source==="notmastered") return state.questions.filter(function(q){return !q.mastered;});
+  if(source==="favorite") return state.questions.filter(function(q){return q.favorite;});
+  return filtered();
+}
+function startQuiz(){
+  var source = document.getElementById("quizSource").value;
+  var pool = shuffle(quizPool(source).slice());
+  if(!pool.length){ toast("مفيش أسئلة في الاختيار ده — ضيف أسئلة أو غيّر المصدر"); return; }
+  quiz = {pool:pool, idx:0, revealed:false, known:[], unknown:[], done:false};
+  document.getElementById("listView").style.display = "none";
+  document.getElementById("quizView").classList.add("open");
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+function renderQuiz(){
+  var flash = document.getElementById("flash");
+  var actions = document.getElementById("quizActions");
+  if(!quiz) return;
+  var total = quiz.pool.length;
+  var answered = quiz.known.length + quiz.unknown.length;
+  document.getElementById("quizBar").style.width = (total?answered/total*100:0)+"%";
+  document.getElementById("quizScore").textContent =
+    "عارف "+quiz.known.length+" ✅ · مش عارف "+quiz.unknown.length+" ❌";
+  if(quiz.done || quiz.idx >= total){
+    quiz.done = true;
+    var pct = total ? Math.round(quiz.known.length/total*100) : 0;
+    flash.innerHTML = '<div style="font-size:48px">'+(pct>=80?"🏆":pct>=50?"💪":"📚")+"</div>"+
+      '<div class="q">خلص الاختبار!</div>'+
+      "<div>نتيجتك: <b>"+quiz.known.length+" من "+total+"</b> ("+pct+"%)</div>"+
+      (quiz.unknown.length
+        ? "<div>اللي ما عرفتهوش: "+quiz.unknown.length+" سؤال — راجعهم وجرّب تاني.</div>"
+        : "<div>عارفهم كلهم، برافو عليك! 🎉</div>");
+    actions.innerHTML =
+      (quiz.known.length?'<button type="button" class="know" data-q="apply">✅ علّم اللي عرفته متقن</button>':"")+
+      (quiz.unknown.length?'<button type="button" data-q="retry">🔁 اختبرني في اللي ما عرفتهوش</button>':"")+
+      '<button type="button" class="primary" data-q="again">🔀 اختبار جديد</button>'+
+      '<button type="button" data-q="exit">رجوع للقائمة</button>';
+    return;
+  }
+  var q = quiz.pool[quiz.idx];
+  document.getElementById("quizTitle").textContent =
+    "🃏 سؤال "+(quiz.idx+1)+" من "+total;
+  flash.innerHTML =
+    '<div class="meta" style="justify-content:center"><span class="badge cat">'+
+      esc((q.category||"").trim()||"من غير تصنيف")+"</span>"+
+      (q.sample?'<span class="badge sample">🧪 مثال تجريبي</span>':"")+"</div>"+
+    '<div class="q">'+esc(q.question)+"</div>"+
+    (quiz.revealed ? '<div class="a">'+esc(q.answer)+"</div>"
+                   : "<div style='color:var(--muted)'>فكّر في الإجابة الأول، وبعدين اكشفها</div>");
+  actions.innerHTML = quiz.revealed
+    ? '<button type="button" class="know" data-q="know">✅ عارفها</button>'+
+      '<button type="button" class="dont" data-q="dont">❌ مش عارفها</button>'
+    : '<button type="button" class="primary" data-q="reveal">👀 اكشف الإجابة</button>';
+}
+function exitQuiz(){
+  quiz = null;
+  document.getElementById("quizView").classList.remove("open");
+  document.getElementById("listView").style.display = "";
+  render();
+}
+document.getElementById("quizBtn").addEventListener("click", startQuiz);
+document.getElementById("quizRestart").addEventListener("click", startQuiz);
+document.getElementById("quizExit").addEventListener("click", exitQuiz);
+document.getElementById("quizActions").addEventListener("click", function(e){
+  var b = e.target.closest("[data-q]"); if(!b || !quiz) return;
+  var act = b.getAttribute("data-q");
+  if(act==="reveal"){ quiz.revealed = true; }
+  else if(act==="know"){ quiz.known.push(quiz.pool[quiz.idx].id); quiz.idx++; quiz.revealed=false; }
+  else if(act==="dont"){ quiz.unknown.push(quiz.pool[quiz.idx].id); quiz.idx++; quiz.revealed=false; }
+  else if(act==="apply"){
+    var known = {};
+    quiz.known.forEach(function(id){ known[id]=1; });
+    var now = Date.now();
+    state.questions.forEach(function(q){ if(known[q.id]){ q.mastered=true; q.updatedAt=now; } });
+    save(); toast("علّمت "+quiz.known.length+" سؤال متقن ✅"); exitQuiz(); return;
+  }
+  else if(act==="retry"){
+    var ids = {};
+    quiz.unknown.forEach(function(id){ ids[id]=1; });
+    var pool = shuffle(state.questions.filter(function(q){return ids[q.id];}));
+    if(!pool.length){ exitQuiz(); return; }
+    quiz = {pool:pool, idx:0, revealed:false, known:[], unknown:[], done:false};
+  }
+  else if(act==="again"){ startQuiz(); return; }
+  else if(act==="exit"){ exitQuiz(); return; }
+  renderQuiz();
+});
+
+applyTheme();
+save(); /* يثبّت الأمثلة التجريبية أول مرة */
+render();
+</script>
+</body>
+</html>
